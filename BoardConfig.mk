@@ -5,7 +5,10 @@
 #
 
 DEVICE_PATH := device/xiaomi/manet
-KERNEL_PATH := $(DEVICE_PATH)-kernel
+
+# Keep Manet's module lists and touch driver local to this device.
+KERNEL_MODULES_CONFIG := $(DEVICE_PATH)/configs/modules
+TOUCH_DRIVER_EXT_MODULE := qcom/opensource/touch-drivers
 
 # Inherit from sm8650-common
 include device/xiaomi/sm8650-common/BoardConfigCommon.mk
@@ -13,32 +16,16 @@ include device/xiaomi/sm8650-common/BoardConfigCommon.mk
 # Display
 TARGET_SCREEN_DENSITY := 440
 
-# Dtb/o
-BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PATH)/dtbo.img
-BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/dtb
-
-TARGET_NO_KERNEL_OVERRIDE := true
-TARGET_KERNEL_SOURCE := $(KERNEL_PATH)/kernel-headers
-PRODUCT_COPY_FILES += \
-	$(KERNEL_PATH)/kernel:kernel
-
-# Kernel modules
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PATH)/vendor_ramdisk/modules.load))
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(KERNEL_PATH)/vendor_ramdisk/modules.blocklist
-
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PATH)/vendor_ramdisk/modules.load.recovery))
-
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PATH)/vendor_dlkm/modules.load))
-
-PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,$(KERNEL_PATH)/vendor_dlkm/,$(TARGET_COPY_OUT_VENDOR_DLKM)/lib/modules) \
-    $(call find-copy-subdir-files,*,$(KERNEL_PATH)/vendor_ramdisk/,$(TARGET_COPY_OUT_VENDOR_RAMDISK)/lib/modules) \
-    $(call find-copy-subdir-files,*,$(KERNEL_PATH)/system_dlkm/,$(TARGET_COPY_OUT_SYSTEM_DLKM)/lib/modules/6.1.25-android14-11-g9f6af9a6c2cc-ab11205628)
-
 # Manet uses the partition geometry from its stock firmware.
 BOARD_DTBOIMG_PARTITION_SIZE := 20971520
 BOARD_SUPER_PARTITION_SIZE := 9126805504
 BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 9116319744
+
+# Kernel
+TARGET_KERNEL_CLANG_VERSION := r596125
+TARGET_KERNEL_CONFIG += \
+    vendor/xiaomi/sm8650_GKI.config \
+    vendor/manet_GKI.config
 
 # OTA
 TARGET_OTA_ASSERT_DEVICE := manet
