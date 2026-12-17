@@ -48,6 +48,7 @@
         <param key="signal_handler" value ="true" />
         <param key="device_mux_config" value ="false" />
         <param key="upd_virtual_port" value ="false" />
+        <param key="dummy_dev_enable" value ="true" />
     </config_params>
     <config_volume>
         <use_volume_set_param>1</use_volume_set_param>
@@ -281,6 +282,10 @@
             <usecase>
                 <name>PAL_STREAM_DEEP_BUFFER</name>
 		<ec_enable>1</ec_enable>
+                <custom-config key="cts-route">
+                    <channels>2</channels>
+                    <snd_device_name>speaker-dmic-endfire</snd_device_name>
+                </custom-config>
                 <custom-config key="camcorder_landscape">
                     <channels>4</channels>
                     <snd_device_name>handset-stereo-dmic-ef</snd_device_name>
@@ -369,6 +374,11 @@
             </usecase>
             <usecase>
                 <name>PAL_STREAM_ULTRA_LOW_LATENCY</name>
+                <custom-config key="cts-route">
+                    <channels>2</channels>
+                    <snd_device_name>speaker-dmic-endfire</snd_device_name>
+                    <bit_width>24</bit_width>
+                </custom-config>
             </usecase>
             <ec_rx_device>
                 <id>PAL_DEVICE_OUT_SPEAKER</id>
@@ -665,6 +675,15 @@
             <usecase>
                 <name>PAL_STREAM_RAW</name>
             </usecase>
+        </in-device>
+        <in-device>
+            <id>PAL_DEVICE_IN_DUMMY</id>
+            <back_end_name>PCM_DUMMY-TX-1</back_end_name>
+            <max_channels>2</max_channels>
+            <channels>2</channels>
+            <snd_device_name>dummy-dev</snd_device_name>
+            <samplerate>48000</samplerate>
+            <bit_width>16</bit_width>
         </in-device>
         <out-device>
             <id>PAL_DEVICE_NONE</id>
@@ -1049,6 +1068,15 @@
             <channels>1</channels>
             <snd_device_name>ultrasound-handset</snd_device_name>
             <samplerate>96000</samplerate>
+            <bit_width>16</bit_width>
+        </out-device>
+        <out-device>
+            <id>PAL_DEVICE_OUT_DUMMY</id>
+            <back_end_name>PCM_DUMMY-RX-0</back_end_name>
+            <max_channels>2</max_channels>
+            <channels>2</channels>
+            <snd_device_name>dummy-dev</snd_device_name>
+            <samplerate>48000</samplerate>
             <bit_width>16</bit_width>
         </out-device>
     </device_profile>
