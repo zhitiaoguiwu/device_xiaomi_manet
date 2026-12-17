@@ -14,7 +14,9 @@ TOUCH_DRIVER_EXT_MODULE := qcom/opensource/touch-drivers
 include device/xiaomi/sm8650-common/BoardConfigCommon.mk
 
 # Display
-TARGET_SCREEN_DENSITY := 440
+TARGET_SCREEN_WIDTH := 1440
+TARGET_SCREEN_HEIGHT := 3200
+TARGET_SCREEN_DENSITY := 560
 
 # Manet uses the partition geometry from its stock firmware.
 BOARD_DTBOIMG_PARTITION_SIZE := 20971520
