@@ -1,5 +1,5 @@
 ## All proprietary files from this list, unless pinned and noted otherwise,
-## are from Redmi K70 Pro (OS3.0.4.0.WNMCNXM)
+## are from Redmi K70 Pro (OS4.0.2.0.XNMCNXM).
 
 # ACDB
 odm/etc/acdbdata/Forte/Forte_acdb_cal.acdb:vendor/etc/acdbdata/pineapple_mtp/Forte_acdb_cal.acdb
@@ -128,11 +128,6 @@ vendor/lib64/rfs/dsp/libvpp_svc_skel.so
 vendor/lib64/rfs/dsp/libvpp_vqa_networks.so
 vendor/lib64/rfs/dsp/libvpt_action_recognition.so
 vendor/lib64/rfs/dsp/libworker_pool.so
-odm/lib64/se_algo/libQnnHtpNetRunExtensions.so;MODULE_SUFFIX=_xiaomi
-odm/lib64/se_algo/libQnnHtp.so;MODULE_SUFFIX=_xiaomi
-odm/lib64/se_algo/libQnnHtpV75Skel.so;MODULE_SUFFIX=_xiaomi
-odm/lib64/se_algo/libQnnHtpV75Stub.so;MODULE_SUFFIX=_xiaomi
-odm/lib64/se_algo/libQnnSystem.so;MODULE_SUFFIX=_xiaomi
 
 # Audio firmware
 odm/firmware/B-cs35l43-delta-movie-spk-prot.bin
@@ -791,7 +786,6 @@ odm/lib64/camera/plugins/com.xiaomi.plugin.swflip.so
 odm/lib64/camera/plugins/com.xiaomi.plugin.tsskinbeautifier.so
 
 # Camera ODM
-odm/data/model/seg_quantized.serialized.8650.pertensor_512_cls3r.bin
 odm/lib64/camx.device-impl.so
 odm/lib64/camx.provider-impl.so
 odm/lib64/com.qti.camx.chiiqutils.so;DISABLE_CHECKELF
