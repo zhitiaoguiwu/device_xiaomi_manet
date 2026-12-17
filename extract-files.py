@@ -111,15 +111,7 @@ if __name__ == '__main__':
         ),
     )
     assert common_script is not None
-    common_module = common_script.create_module(
-        include_legacy=False,
-        extra_file_lists=[
-            path.join(
-                module.device_path,
-                'proprietary-files-common-os4.txt',
-            ),
-        ],
-    )
+    common_module = common_script.create_module(include_legacy=False)
     for service, size_fixup in c2_store_fixups.items():
         fixup = blob_fixup()
         fixup.merge(common_module.blob_fixups[service])

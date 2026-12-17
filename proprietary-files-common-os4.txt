@@ -1,4 +1,0 @@
-# Common-owned entries used by the Manet OS4.0.2.0.XNMCNXM profile.
-# Stock vendor/apex/com.google.android.widevine.lazy.apex contains the
-# com.google.android.widevine.lazy package (from apex_manifest.pb).
-vendor/apex/com.google.android.widevine.lazy.apex
