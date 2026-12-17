@@ -129,6 +129,12 @@ vendor/lib64/rfs/dsp/libvpp_vqa_networks.so
 vendor/lib64/rfs/dsp/libvpt_action_recognition.so
 vendor/lib64/rfs/dsp/libworker_pool.so
 
+# Audio policy engine
+odm/etc/audio_policy_engine_configuration_mi.xml:vendor/etc/audio_policy_engine_configuration.xml
+odm/etc/audio_policy_engine_default_stream_volumes.xml:vendor/etc/audio_policy_engine_default_stream_volumes.xml
+odm/etc/audio_policy_engine_product_strategies.xml:vendor/etc/audio_policy_engine_product_strategies.xml
+odm/etc/audio_policy_engine_stream_volumes.xml:vendor/etc/audio_policy_engine_stream_volumes.xml
+
 # Audio firmware
 odm/firmware/B-cs35l43-delta-movie-spk-prot.bin
 odm/firmware/B-cs35l43-delta-music-spk-prot.bin
