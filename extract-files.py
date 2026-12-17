@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+from os import path
+
 import extract_utils.tools
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -18,6 +20,8 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
+from extract_utils.tools import android_root
+from extract_utils.utils import import_module as import_py_module
 
 namespace_imports = [
     'device/xiaomi/sm8650-common',
@@ -52,8 +56,6 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libprocessgroup_shim.so'),
     'odm/lib64/hw/camera.xiaomi.so': blob_fixup()
         .replace_needed('libui.so', 'libui-v34.so'),
-    'system_ext/framework/mirilhook.jar': blob_fixup()
-        .apktool_patch('blob-patches/mirilhook.patch'),
 }
 
 module = ExtractUtilsModule(
@@ -67,5 +69,25 @@ module = ExtractUtilsModule(
 )
 
 if __name__ == '__main__':
-    utils = ExtractUtils.device(module)
+    common_script = import_py_module(
+        'xiaomi_sm8650-common',
+        path.join(
+            android_root,
+            'device',
+            'xiaomi',
+            'sm8650-common',
+            'extract-files.py',
+        ),
+    )
+    assert common_script is not None
+    common_module = common_script.create_module(
+        include_legacy=False,
+        extra_file_lists=[
+            path.join(
+                module.device_path,
+                'proprietary-files-common-os4.txt',
+            ),
+        ],
+    )
+    utils = ExtractUtils(module, [common_module])
     utils.run()
