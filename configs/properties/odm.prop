@@ -12,7 +12,9 @@ persist.sys.miui_resolution=1080,2400,420
 
 # Fingerprint
 persist.vendor.fingerprint.type=udfps_optical
-persist.vendor.fingerprint.sensor_location=720|2920|109
+persist.vendor.fingerprint.sensor_location=720|2880|130
+persist.vendor.sys.fp.fod.location.X_Y=596,2758
+persist.vendor.sys.fp.fod.size.width_height=248,248
 
 # Marketname
 ro.product.marketname=Redmi K70 Pro

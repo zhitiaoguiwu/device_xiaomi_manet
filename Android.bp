@@ -5,6 +5,9 @@
 //
 
 soong_namespace {
+    imports: [
+        "hardware/xiaomi",
+    ],
 }
 
 cc_library_static {
@@ -15,4 +18,21 @@ cc_library_static {
     shared_libs: [
         "libbase",
     ],
+}
+
+cc_library {
+    name: "libudfpshandler.manet",
+    stem: "libudfpshandler",
+    vendor: true,
+    srcs: ["udfps/UdfpsHandler.cpp"],
+    shared_libs: [
+        "libbase",
+    ],
+    static_libs: [
+        "android.hardware.biometrics.fingerprint-V4-ndk",
+    ],
+    header_libs: [
+        "//hardware/xiaomi:xiaomifingerprint_headers",
+    ],
+    defaults: ["xiaomi_hardware_biometrics_config_default"],
 }
