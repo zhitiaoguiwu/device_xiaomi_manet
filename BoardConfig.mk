@@ -30,7 +30,7 @@ TARGET_KERNEL_CONFIG += \
     vendor/manet_GKI.config
 
 # Power
-$(call soong_config_set,power_libperfmgr,mode_extension_lib,//$(DEVICE_PATH):libperfmgr-ext-manet)
+$(call soong_config_set,power_libperfmgr,manet_touch_abi,true)
 
 # OTA
 TARGET_OTA_ASSERT_DEVICE := manet
