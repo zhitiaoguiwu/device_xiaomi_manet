@@ -29,6 +29,9 @@ TARGET_KERNEL_CONFIG += \
     vendor/xiaomi/sm8650_GKI.config \
     vendor/manet_GKI.config
 
+# Power
+$(call soong_config_set,power_libperfmgr,mode_extension_lib,//$(DEVICE_PATH):libperfmgr-ext-manet)
+
 # OTA
 TARGET_OTA_ASSERT_DEVICE := manet
 

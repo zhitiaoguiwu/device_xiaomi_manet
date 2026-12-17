@@ -1,0 +1,2 @@
+# Manet's 520-byte xiaomi-touch ioctl for double-tap wake.
+allowxperm hal_power_default touchfeature_device:chr_file ioctl { 0x5400 0x5403 };
