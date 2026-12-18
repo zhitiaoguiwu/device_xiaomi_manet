@@ -32,6 +32,9 @@ TARGET_KERNEL_CONFIG += \
 # Power
 $(call soong_config_set,power_libperfmgr,manet_touch_abi,true)
 
+# Fingerprint
+$(call soong_config_set,XIAOMI_BIOMETRICS_FINGERPRINT,MANET_LHBM,true)
+
 # OTA
 TARGET_OTA_ASSERT_DEVICE := manet
 
