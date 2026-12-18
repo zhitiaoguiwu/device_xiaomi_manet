@@ -4,8 +4,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-from os import path
-
 import extract_utils.tools
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -20,8 +18,6 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
-from extract_utils.tools import android_root
-from extract_utils.utils import import_module as import_py_module
 
 namespace_imports = [
     'device/xiaomi/sm8650-common',
@@ -100,18 +96,7 @@ c2_store_fixups = {
 }
 
 if __name__ == '__main__':
-    common_script = import_py_module(
-        'xiaomi_sm8650-common',
-        path.join(
-            android_root,
-            'device',
-            'xiaomi',
-            'sm8650-common',
-            'extract-files.py',
-        ),
-    )
-    assert common_script is not None
-    common_module = common_script.create_module(include_legacy=False)
+    common_module = ExtractUtils.get_module('sm8650-common', 'xiaomi')
     for service, size_fixup in c2_store_fixups.items():
         fixup = blob_fixup()
         fixup.merge(common_module.blob_fixups[service])
