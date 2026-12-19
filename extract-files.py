@@ -38,6 +38,10 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    # Avoid early activation and switch animations during stream reconfiguration.
+    'odm/etc/camera/camxoverridesettings.txt': blob_fixup()
+        .regex_replace(r'(?m)^enableEarlyPipelineActivate=TRUE$', 'enableEarlyPipelineActivate=FALSE')
+        .regex_replace(r'(?m)^isSwitchAnimationSupported=TRUE$', 'isSwitchAnimationSupported=FALSE'),
     (
         'odm/etc/camera/enhance_motiontuning.xml',
         'odm/etc/camera/night_motiontuning.xml',
