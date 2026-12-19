@@ -37,29 +37,7 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_remove,
 }
 
-def fix_camx_pipeline_destroy(ctx, file, file_path, *args, **kwargs):
-    # OS4.0.2.0: Scudo aborts in DestroyPipelineDescriptor+432 on reconfigure.
-    # As on OS3, skip the duplicate delete and retain the following pointer clear.
-    build_id = bytes.fromhex('e4eaf5a2dda3e5e38b0c3f002030e8fb')
-    prefix = bytes.fromhex('a00240f9 60ffffb4')
-    suffix = bytes.fromhex('6b1240b9 bf0200f9 f7ffff17')
-    delete = bytes.fromhex('405d3094')
-    nop = bytes.fromhex('1f2003d5')
-    with open(file_path, 'r+b') as f:
-        data = f.read()
-        old = prefix + delete + suffix
-        new = prefix + nop + suffix
-        if build_id not in data or data.count(old) + data.count(new) != 1:
-            raise ValueError(f'Unexpected CamX pipeline teardown in {file.basename}')
-        if old in data:
-            f.seek(data.index(old) + len(prefix))
-            f.write(nop)
-
-
 blob_fixups: blob_fixups_user_type = {
-    'odm/lib64/hw/camera.qcom.so': blob_fixup()
-        .call(fix_camx_pipeline_destroy, need_tmp_dir=False)
-        .add_needed('libprocessgroup_shim.so'),
     (
         'odm/etc/camera/enhance_motiontuning.xml',
         'odm/etc/camera/night_motiontuning.xml',
@@ -69,6 +47,7 @@ blob_fixups: blob_fixups_user_type = {
     (
         'odm/lib64/libcamxcommonutils.so',
         'vendor/lib64/libcameraopt.so',
+        'odm/lib64/hw/camera.qcom.so'
     ): blob_fixup()
         .add_needed('libprocessgroup_shim.so'),
     'odm/lib64/hw/camera.xiaomi.so': blob_fixup()
