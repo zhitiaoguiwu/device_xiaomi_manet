@@ -123,8 +123,5 @@ if __name__ == '__main__':
         fixup.merge(common_module.blob_fixups[service])
         fixup.merge(size_fixup)
         common_module.blob_fixups[service] = fixup
-    common_module.blob_fixups['vendor/etc/sensors/hals.conf'] = blob_fixup().regex_replace(
-        r'(?m)^sensors[.]qsh[.]so$', 'sensors.qsh.manet.so'
-    )
     utils = ExtractUtils(module, [common_module])
     utils.run()

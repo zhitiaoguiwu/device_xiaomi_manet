@@ -5,6 +5,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# The first copy rule for a destination wins. Select the Manet QSH wrapper
+# even when the common vendor tree was extracted separately.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
+
 # Inherit from sm8650-common
 $(call inherit-product, device/xiaomi/sm8650-common/common.mk)
 
