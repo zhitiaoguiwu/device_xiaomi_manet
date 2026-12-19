@@ -2,6 +2,8 @@
 bluetooth.device.default_name=Redmi K70 Pro
 
 # Camera
+ro.camera.disableHeicUltraHDR=true
+ro.camera.disableJpegR=true
 ro.hardware.camera=xiaomi
 
 # Display
