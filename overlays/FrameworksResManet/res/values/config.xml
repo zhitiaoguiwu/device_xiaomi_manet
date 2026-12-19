@@ -394,10 +394,6 @@
     <integer name="config_screenBrightnessDim">15</integer>
     <item format="float" name="config_screenBrightnessDimFloat" type="dimen">0.000854597</item>
 
-    <!-- The maximum range of gamma adjustment possible using the screen
-         auto-brightness adjustment setting. -->
-    <fraction name="config_autoBrightnessAdjustmentMaxGamma">100.0%</fraction>
-
     <!-- Fast brightness animation ramp rate in brightness units per second-->
     <integer name="config_brightness_ramp_rate_fast">4932</integer>
 

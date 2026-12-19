@@ -39,4 +39,5 @@ PRODUCT_SOONG_NAMESPACES += \
 PRODUCT_PACKAGES += \
     FrameworksResManet \
     SettingsOverlayManet \
+    SettingsProviderResManet \
     SystemUIResManet
