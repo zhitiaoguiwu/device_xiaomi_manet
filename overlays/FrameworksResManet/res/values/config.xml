@@ -386,11 +386,10 @@
     <integer name="config_screenBrightnessDim">15</integer>
     <item format="float" name="config_screenBrightnessDimFloat" type="dimen">0.000854597</item>
 
-    <!-- Fast brightness animation ramp rate in brightness units per second-->
-    <integer name="config_brightness_ramp_rate_fast">4932</integer>
-
-    <!-- Slow brightness animation ramp rate in brightness units per second-->
-    <integer name="config_brightness_ramp_rate_slow">3946</integer>
+    <!-- Scale OS4 ramp rates (4932 and 3946 per 16383) to the framework's
+         1..255 range, where 1 maps to zero and 255 maps to full scale. -->
+    <integer name="config_brightness_ramp_rate_fast">77</integer>
+    <integer name="config_brightness_ramp_rate_slow">62</integer>
 
     <!-- The display uses different gamma curves for different refresh rates. It's hard for panel
          vendors to tune the curves to have exact same brightness for different refresh rate. So
