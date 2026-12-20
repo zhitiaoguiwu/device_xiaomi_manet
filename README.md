@@ -1,3 +1,29 @@
-# Redmi K70 Pro (manet)
+# LineageOS device tree for Redmi K70 Pro (`manet`)
 
-LineageOS device configuration for the Redmi K70 Pro (23117RK66C), based on the Qualcomm SM8650 platform. The product is `lineage_manet` and inherits `device/xiaomi/sm8650-common`.
+This repository contains the LineageOS device configuration for the Redmi K70 Pro
+(`23117RK66C`) on the Qualcomm SM8650 platform. The `lineage_manet` product
+inherits its shared configuration from `device/xiaomi/sm8650-common`.
+
+## Device specifications
+
+| Feature | Specification |
+| :--- | :--- |
+| Chipset | Qualcomm Snapdragon 8 Gen 3 (SM8650-AB, 4 nm) |
+| CPU | 1 × Cortex-X4 at 3.3 GHz<br>3 × Cortex-A720 at 3.2 GHz<br>2 × Cortex-A720 at 3.0 GHz<br>2 × Cortex-A520 at 2.3 GHz |
+| GPU | Adreno 750 |
+| RAM (LPDDR5X) | 12 GB / 16 GB / 24 GB |
+| Storage (UFS 4.0) | 256 GB / 512 GB / 1 TB |
+| Display | 6.67-inch AMOLED, 3200 × 1440, 120 Hz |
+| Rear cameras | 50 MP main (f/1.6, OIS)<br>50 MP telephoto (2× optical zoom)<br>12 MP ultrawide |
+| Front camera | 16 MP |
+| Battery | 5,000 mAh (typical), 120 W wired charging |
+| Dimensions | 160.86 × 74.95 × 8.21 mm |
+| Launch software | HyperOS (Android 14) |
+| Announced | November 29, 2023 |
+| First sale in China | December 1, 2023 |
+
+[Official specifications (Chinese)](https://www.mi.com/redmi-k70-pro/specs)
+
+<p align="center">
+  <img src="https://miot-store.com/cdn/shop/products/EDA0060526_B1_ad5cae5c-312c-49b7-8011-cdafd44ec26e_1024x.jpg?v=1704189797" alt="Redmi K70 Pro" width="360">
+</p>
