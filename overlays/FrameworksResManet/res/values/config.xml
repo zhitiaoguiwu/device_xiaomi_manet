@@ -452,4 +452,11 @@
     <!-- Specifies the maximum burn-in offset vertically. -->
     <integer name="config_burnInProtectionMaxVerticalOffset">40</integer>
 
+    <!-- Use the LineageOS MCC 460 time servers even without a SIM. -->
+    <string-array name="config_ntpServers" translatable="false">
+        <item>ntp://ntp.aliyun.com</item>
+        <item>ntp://ntp.tencent.com</item>
+        <item>ntp://ntp.ntsc.ac.cn</item>
+    </string-array>
+
 </resources>
