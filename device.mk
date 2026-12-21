@@ -16,6 +16,11 @@ $(call inherit-product, device/xiaomi/sm8650-common/common.mk)
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/xiaomi/manet/manet-vendor.mk)
 
+# Optional stock camera
+ifneq ($(wildcard vendor/xiaomi/manet-camera/manet-camera-vendor.mk),)
+$(call inherit-product-if-exists, device/xiaomi/manet-camera/device.mk)
+endif
+
 # Audio
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/mixer_paths_pineapple_mtp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_pineapple/mixer_paths_pineapple_mtp.xml \
