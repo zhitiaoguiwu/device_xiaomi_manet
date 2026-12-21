@@ -1068,6 +1068,11 @@ odm/etc/disp0/mdss_dsi_n11u_42_02_0a_dsc_cmd/miLutInfo.txt
 odm/etc/display/qdcm_calib_data_xiaomi_n11u_42_02_0a_cmd_mode_dsc_dsi_panel.json
 odm/etc/mdss_dsi_n11u_42_02_0a_dsc_cmd_mi.xml
 
+# Face unlock
+odm/bin/hw/mifaced
+odm/etc/vintf/manifest/miface.xml
+odm/lib64/libmiface.so
+
 # Fingerprint
 odm/lib64/hw/fingerprint.goodix_fod.so:odm/lib64/hw/fingerprint.goodix_fod.default.so;FIX_SONAME
 odm/lib64/libgf_hal.so
