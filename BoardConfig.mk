@@ -44,6 +44,9 @@ TARGET_ODM_PROP += $(DEVICE_PATH)/configs/properties/odm.prop
 # SEPolicy
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
+# MiFace also publishes the Xiaomi secure camera service.
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DEVICE_PATH)/configs/vintf/compatibility_matrix.miface.xml
+
 # Optional stock camera
 ifneq ($(wildcard vendor/xiaomi/manet-camera/manet-camera-vendor.mk),)
 -include device/xiaomi/manet-camera/BoardConfig.mk
