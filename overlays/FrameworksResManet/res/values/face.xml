@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Indexed by MiFace vendorCode. Keep gaps so subsequent hints retain their IDs. -->
+    <string-array name="face_acquired_vendor">
+        <item>""</item> <!-- 0 -->
+        <item>""</item> <!-- 1 -->
+        <item>""</item> <!-- 2 -->
+        <item>""</item> <!-- 3 -->
+        <item>Face the camera so your whole face is visible</item> <!-- 4 -->
+        <item>No face detected. Hold the phone at eye level</item> <!-- 5 -->
+        <item>Move closer to the screen</item> <!-- 6 -->
+        <item>Hold the phone 25 to 40 cm away</item> <!-- 7 -->
+        <item>Move your face slightly to the right</item> <!-- 8 -->
+        <item>Lower your face slightly</item> <!-- 9 -->
+        <item>Move your face slightly to the left</item> <!-- 10 -->
+        <item>Raise your face slightly</item> <!-- 11 -->
+        <item>""</item> <!-- 12 -->
+        <item>""</item> <!-- 13 -->
+        <item>""</item> <!-- 14 -->
+        <item>Turn your head to the right</item> <!-- 15 -->
+        <item>Lower your chin</item> <!-- 16 -->
+        <item>Turn your head to the left</item> <!-- 17 -->
+        <item>Raise your chin</item> <!-- 18 -->
+        <item>""</item> <!-- 19 -->
+        <item>""</item> <!-- 20 -->
+        <item>Make sure both eyes are visible</item> <!-- 21 -->
+        <item>Open your eyes a little wider</item> <!-- 22 -->
+        <item>Make sure your mouth is visible</item> <!-- 23 -->
+        <item>""</item> <!-- 24 -->
+        <item>""</item> <!-- 25 -->
+        <item>""</item> <!-- 26 -->
+        <item>Only one face should be in view</item> <!-- 27 -->
+    </string-array>
+</resources>
