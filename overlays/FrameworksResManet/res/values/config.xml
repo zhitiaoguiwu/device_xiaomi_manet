@@ -4,6 +4,9 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- ColorFade cannot sample the protected camera preview during screen-off. -->
+    <bool name="config_displayColorFadeDisabled">true</bool>
+
     <!-- Manet display: always-on display and screen-off UDFPS. -->
     <bool name="config_dozeAlwaysOnEnabled">true</bool>
     <bool name="config_screen_off_udfps_enabled">true</bool>
