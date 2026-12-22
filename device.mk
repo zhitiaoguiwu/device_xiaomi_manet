@@ -34,10 +34,6 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/display/spr_cfg_xiaomi_n11u_42_02_0a_cmd_mode_dsc_dsi_panel.xml:$(TARGET_COPY_OUT_VENDOR)/etc/spr_cfg_xiaomi_n11u_42_02_0a_cmd_mode_dsc_dsi_panel.xml
 
 # Face unlock
-# RenderEngine cannot import protected VENUS UBWC (0x7FA30C06) preview buffers.
-PRODUCT_SYSTEM_PROPERTIES += \
-    debug.sf.hwc_only_protected_format=2141391878
-
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/init/miface.rc:$(TARGET_COPY_OUT_ODM)/etc/init/miface.rc \
     frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/android.hardware.biometrics.face.xml
