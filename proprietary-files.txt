@@ -1072,7 +1072,6 @@ odm/etc/mdss_dsi_n11u_42_02_0a_dsc_cmd_mi.xml
 odm/bin/hw/mifaced
 odm/etc/vintf/manifest/miface.xml
 odm/lib64/libmiface.so
-vendor/lib64/libcamera2ndk_vendor.so:vendor/lib64/libcamera2ndk_miface.so;FIX_SONAME
 
 # Fingerprint
 odm/lib64/hw/fingerprint.goodix_fod.so:odm/lib64/hw/fingerprint.goodix_fod.default.so;FIX_SONAME

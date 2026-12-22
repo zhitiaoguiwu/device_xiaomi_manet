@@ -38,13 +38,6 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
-    # MiFace passes native_handle_t outputs. Keep both consumers on the
-    # stock camera NDK ABI instead of mixing it with ANativeWindow outputs.
-    (
-        'odm/bin/hw/mifaced',
-        'odm/lib64/libmiface.so',
-    ): blob_fixup()
-        .replace_needed('libcamera2ndk_vendor.so', 'libcamera2ndk_miface.so'),
     (
         'odm/etc/camera/enhance_motiontuning.xml',
         'odm/etc/camera/night_motiontuning.xml',
