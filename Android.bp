@@ -7,6 +7,12 @@
 soong_namespace {
 }
 
+vintf_fragment {
+    name: "manet_mihwcextension.xml",
+    device_specific: true,
+    src: "configs/display/mihwcextension.xml",
+}
+
 cc_library_shared {
     name: "sensors.qsh.manet",
     vendor: true,
