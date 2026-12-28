@@ -5,9 +5,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# The first copy rule for a destination wins. Select the Manet QSH wrapper
-# even when the common vendor tree was extracted separately.
+# Override the shared display ID and sensor list before inheriting common files.
+# Android keeps the first copy rule for each destination.
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/display/display_id_4630947256895775107.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630947256895775107.xml \
     $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
 # Inherit from sm8650-common
@@ -50,6 +51,7 @@ PRODUCT_COPY_FILES += \
 
 # Sensors
 PRODUCT_PACKAGES += \
+    lightnotifier.xiaomi \
     sensors.qsh.manet
 
 # Soong namespaces

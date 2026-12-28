@@ -24,5 +24,9 @@ persist.vendor.sys.fp.fod.size.width_height=248,248
 # Marketname
 ro.product.marketname=Redmi K70 Pro
 
+# Under-display ambient light compensation (TCS3720)
+ro.vendor.lightnotifier.enabled=true
+ro.vendor.sensor.maxbrightness=2866
+
 # USB
 vendor.usb.product_string=Redmi K70 Pro
