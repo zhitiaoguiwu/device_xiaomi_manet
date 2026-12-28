@@ -2,6 +2,7 @@ gh_arm_drv.ko
 sched-walt.ko
 qcom_ipc_logging.ko
 zsmalloc.ko
+node_cache.ko
 qcom-pdc.ko
 phy-qcom-ufs.ko
 phy-qcom-ufs-qmp-v4-pineapple.ko
