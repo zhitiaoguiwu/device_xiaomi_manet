@@ -30,9 +30,16 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/resourcemanager_pineapple_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_pineapple/resourcemanager_pineapple_mtp.xml \
     $(LOCAL_PATH)/configs/audio/mixer_paths_overlay_static.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_pineapple/mixer_paths_overlay_static.xml
 
-# Display
+# Only the stock composer registers IMiHwcExtension. Regenerate vendor
+# makefiles after switching stacks (see README).
+ifneq ($(wildcard device/xiaomi/manet/stock-hwc),)
+PRODUCT_PACKAGES += manet_mihwcextension.xml
+else
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/display/sdm_display_resolution_extn.xml:$(TARGET_COPY_OUT_VENDOR)/etc/display/sdm_display_resolution_extn.xml
+endif
+
 PRODUCT_PACKAGES += \
-    manet_mihwcextension.xml \
     vendor.qti.hardware.display.composer-service.rc \
     vendor.qti.hardware.display.composer-service.xml
 
@@ -60,8 +67,21 @@ PRODUCT_SOONG_NAMESPACES += \
 
 # Overlays
 PRODUCT_PACKAGES += \
+    ApertureResManet \
     FrameworksResManet \
     NetworkStackResManet \
     SettingsOverlayManet \
     SettingsProviderResManet \
     SystemUIResManet
+
+# Recovery
+$(call soong_config_set_bool,recovery,target_recovery_uses_qti_drm,true)
+
+# Haptics
+PRODUCT_PACKAGES += vendor.qti.hardware.vibrator.service.manet
+
+# GT9916R report rate
+PRODUCT_PACKAGES += vendor.lineage.touch-service.xiaomi
+$(call soong_config_set,XIAOMI_TOUCH,HIGH_TOUCH_POLLING_PATH,/sys/bus/platform/devices/goodix_ts.0/switch_report_rate)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/init/init.manet.touch.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.manet.touch.rc

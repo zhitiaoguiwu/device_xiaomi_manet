@@ -27,3 +27,49 @@ inherits its shared configuration from `device/xiaomi/sm8650-common`.
 <p align="center">
   <img src="https://miot-store.com/cdn/shop/products/EDA0060526_B1_ad5cae5c-312c-49b7-8011-cdafd44ec26e_1024x.jpg?v=1704189797" alt="Redmi K70 Pro" width="360">
 </p>
+
+## Display stack
+
+The default QTI source composer reads the N11U scaling table from
+`/vendor/etc/display/sdm_display_resolution_extn.xml`. It can expose
+1080 × 2400 at 420 dpi and 1440 × 3200 at 560 dpi with the same panel timing.
+Both modes have the same aspect ratio, so the default SDM aspect ratio limit
+is sufficient. Settings owns mode selection when both sizes are advertised.
+XiaomiParts enables its reversible render-size dialog on single-size builds.
+
+The Xiaomi composer provides IMiHwcExtension for Xiaomi display clients.
+To test it, create the local marker `device/xiaomi/manet/stock-hwc` before
+extracting blobs. Remove the marker to return to the source composer.
+After either change, run `./extract-files.py /path/to/manet-dump` from this
+directory. If all blobs for the selected stack are already present in
+`vendor/xiaomi`, `./setup-makefiles.py` is sufficient. Regenerate the
+shared vendor makefiles before building another SM8650 device.
+
+For a test build, check the following after boot.
+
+* Inspect the internal display in `adb shell dumpsys display` for both
+  sizes. A forced size in `wm size` alone does not confirm a new HWC mode.
+* Switch both ways from Settings and check refresh rates, display zoom,
+  the status bar, lock screen fingerprint alignment and suspend/resume.
+* Check face enrollment and unlock, protected video, HDR and screen capture
+  with the selected composer. The source composer lacks IMiHwcExtension.
+
+## Haptics
+
+The Manet service adapts the QTI open-loop HAL and Xiaomi effect library
+from the Houji device tree at `8b281b3`. It loads Manet's six stock RTP
+files and synthesizes missing primitives for the 170 Hz LRA. The PM8550B
+driver retains Manet's voltage and calibration limits. Check the advertised
+effects in `adb shell dumpsys vibrator_manager` and exercise text selection,
+scroll ticks, a double click and notification vibration.
+
+## Goodix touch reporting
+
+In Settings > Display, high touch polling selects 480 Hz on the GT9916R.
+The default is 240 Hz. The Lineage touch HAL uses
+`/sys/bus/platform/devices/goodix_ts.0/switch_report_rate` (0 or 1).
+Pair this change with the updated Goodix module in both vendor_dlkm and
+recovery. To verify effective reporting, compare successive SYN_REPORT
+timestamps during continuous finger motion at each setting, then repeat
+after screen-off and wake. A command acknowledgement alone cannot measure
+the delivered event rate.

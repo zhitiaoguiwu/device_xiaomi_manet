@@ -32,7 +32,7 @@ TARGET_KERNEL_CONFIG += \
 # Power
 $(call soong_config_set,power_libperfmgr,manet_touch_abi,true)
 
-# XiaomiParts: N11U uses PWM and exposes a single physical resolution.
+# XiaomiParts: N11U uses PWM. Keep the render-size picker for single-mode HALs.
 $(call soong_config_set,xiaomi_parts,manet,true)
 
 # Fingerprint
