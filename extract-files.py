@@ -132,6 +132,12 @@ c2_store_fixups = {
 
 if __name__ == '__main__':
     common_module = ExtractUtils.get_module('sm8650-common', 'xiaomi')
+    # The stock composer provides the MiHwcExtension declared in ODM.
+    common_module.add_proprietary_file('proprietary-files-hwc.txt')
+    common_module.blob_fixups['vendor/lib64/libdisplaydebug.so'] = blob_fixup().replace_needed(
+        'android.hardware.graphics.composer3-V2-ndk.so',
+        'android.hardware.graphics.composer3-V3-ndk.so',
+    )
     for service, size_fixup in c2_store_fixups.items():
         fixup = blob_fixup()
         fixup.merge(common_module.blob_fixups[service])
