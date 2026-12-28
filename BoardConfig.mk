@@ -32,8 +32,8 @@ TARGET_KERNEL_CONFIG += \
 # Power
 $(call soong_config_set,power_libperfmgr,manet_touch_abi,true)
 
-# The N11U panel uses high-frequency PWM and disables DC dimming.
-$(call soong_config_set,xiaomi_parts,disable_dc_dimming,true)
+# XiaomiParts: N11U uses PWM and exposes a single physical resolution.
+$(call soong_config_set,xiaomi_parts,manet,true)
 
 # Fingerprint
 $(call soong_config_set,XIAOMI_BIOMETRICS_FINGERPRINT,MANET_LHBM,true)
