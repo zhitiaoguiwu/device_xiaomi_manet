@@ -1,0 +1,7 @@
+{
+    global:
+        MCaptureSessionOutput_create;
+        MCameraOutputTarget_create;
+        MCaptureSessionOutput_free;
+    local: *;
+};

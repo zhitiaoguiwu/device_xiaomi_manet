@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_library_shared {
+    name: "libmiface_preview",
+    device_specific: true,
+    compile_multilib: "64",
+    srcs: ["Preview.cpp"],
+    cflags: ["-Wall", "-Wextra", "-Werror", "-Wno-deprecated-declarations"],
+    version_script: "exports.map",
+    static_libs: ["android.hidl.token@1.0"],
+    shared_libs: [
+        "//vendor/xiaomi/manet:libcamera2ndk_miface",
+        "android.hardware.graphics.bufferqueue@1.0",
+        "libcutils",
+        "libdl",
+        "libhidlbase",
+        "liblog",
+        "libnativewindow",
+        "libutils",
+    ],
+}

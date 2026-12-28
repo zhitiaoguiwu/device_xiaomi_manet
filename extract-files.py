@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+from hashlib import sha256
+
 import extract_utils.tools
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -20,6 +22,7 @@ from extract_utils.main import (
 )
 
 namespace_imports = [
+    'device/xiaomi/manet',
     'device/xiaomi/sm8650-common',
     'hardware/qcom-caf/sm8650',
     'hardware/xiaomi',
@@ -37,14 +40,39 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_remove,
 }
 
+def fixup_miface_preview(ctx, file, file_path, *args, **kwargs):
+    # OS3/OS4 share this ELF. Only rename undefined imports in .dynstr.
+    # Keep .text intact, including the analysis and preview call sites
+    # distinguished by the shim. Both hashes include the private NDK rename.
+    with open(file_path, 'r+b') as f:
+        data = bytearray(f.read())
+        digest = sha256(data).hexdigest()
+        if digest == '6900ba6ec221080a2d5c8a63d331e8aebdeb222af32a73a7b3a7f963198c832d':
+            return
+        if digest != 'e876bf026f78e2a226da5a279a545f1e8d4d8367163b99febcad4b66bcc9351b':
+            raise ValueError(f'Unexpected {file.basename} for manet preview shim')
+        for offset, name in (
+            (0x492e, b'ACaptureSessionOutput_create'),
+            (0x496e, b'ACameraOutputTarget_create'),
+            (0x4bfe, b'ACaptureSessionOutput_free'),
+        ):
+            if not data.startswith(name + b'\0', offset):
+                raise ValueError(f'Unexpected MiFace import at {offset:#x}')
+            data[offset] = ord('M')
+        f.seek(0)
+        f.write(data)
+
+
 blob_fixups: blob_fixups_user_type = {
     # MiFace passes native_handle_t outputs. Keep both consumers on the
     # stock camera NDK ABI instead of mixing it with ANativeWindow outputs.
-    (
-        'odm/bin/hw/mifaced',
-        'odm/lib64/libmiface.so',
-    ): blob_fixup()
+    'odm/bin/hw/mifaced': blob_fixup()
         .replace_needed('libcamera2ndk_vendor.so', 'libcamera2ndk_miface.so'),
+    'odm/lib64/libmiface.so': blob_fixup()
+        .replace_needed('libcamera2ndk_vendor.so', 'libcamera2ndk_miface.so')
+        .call(fixup_miface_preview, need_tmp_dir=False)
+        .patchelf_version('0_18')
+        .add_needed('libmiface_preview.so'),
     (
         'odm/etc/camera/enhance_motiontuning.xml',
         'odm/etc/camera/night_motiontuning.xml',

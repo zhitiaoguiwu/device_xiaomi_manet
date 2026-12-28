@@ -12,6 +12,8 @@ add_service(hal_miface_default, vendor_miface_seccam_service)
 hwbinder_use(hal_miface_default)
 binder_call(hal_miface_default, cameraserver)
 binder_call(cameraserver, hal_miface_default)
+# The preview proxy receives release fences created by SurfaceFlinger.
+allow hal_miface_default surfaceflinger:fd use;
 allow hal_miface_default fwk_camera_service:service_manager find;
 allow hal_miface_default { fwk_camera_hwservice fwk_sensor_hwservice hal_graphics_mapper_hwservice hidl_token_hwservice }:hwservice_manager find;
 hal_client_domain(hal_miface_default, hal_graphics_allocator)
