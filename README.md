@@ -30,20 +30,14 @@ inherits its shared configuration from `device/xiaomi/sm8650-common`.
 
 ## Display stack
 
-The default QTI source composer reads the N11U scaling table from
+The QTI source composer reads the N11U scaling table from
 `/vendor/etc/display/sdm_display_resolution_extn.xml`. It can expose
 1080 × 2400 at 420 dpi and 1440 × 3200 at 560 dpi with the same panel timing.
 Both modes have the same aspect ratio, so the default SDM aspect ratio limit
 is sufficient. Settings owns mode selection when both sizes are advertised.
 XiaomiParts enables its reversible render-size dialog on single-size builds.
 
-The Xiaomi composer provides IMiHwcExtension for Xiaomi display clients.
-To test it, create the local marker `device/xiaomi/manet/stock-hwc` before
-extracting blobs. Remove the marker to return to the source composer.
-After either change, run `./extract-files.py /path/to/manet-dump` from this
-directory. If all blobs for the selected stack are already present in
-`vendor/xiaomi`, `./setup-makefiles.py` is sufficient. Regenerate the
-shared vendor makefiles before building another SM8650 device.
+The QTI source composer does not implement Xiaomi’s IMiHwcExtension.
 
 For a test build, check the following after boot.
 
@@ -51,8 +45,7 @@ For a test build, check the following after boot.
   sizes. A forced size in `wm size` alone does not confirm a new HWC mode.
 * Switch both ways from Settings and check refresh rates, display zoom,
   the status bar, lock screen fingerprint alignment and suspend/resume.
-* Check face enrollment and unlock, protected video, HDR and screen capture
-  with the selected composer. The source composer lacks IMiHwcExtension.
+* Check face enrollment and unlock, protected video, HDR and screen capture.
 
 ## Haptics
 
