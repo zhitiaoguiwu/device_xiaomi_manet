@@ -68,8 +68,18 @@ scroll ticks, a double click and notification vibration.
 In Settings > Display, high touch polling selects 480 Hz on the GT9916R.
 The default is 240 Hz. The Lineage touch HAL uses
 `/sys/bus/platform/devices/goodix_ts.0/switch_report_rate` (0 or 1).
-Pair this change with the updated Goodix module in both vendor_dlkm and
-recovery. To verify effective reporting, compare successive SYN_REPORT
+While a finger is down or the panel sleeps, the node shows the queued
+request. After application it shows the last verified mode. Manet enables
+a one-shot HAL readback after each request and another on a late driver
+failure (`MANET_REPORT_FAILED=1`). A failed read leaves the preference alone.
+
+Build the matching frameworks/base, lineage-sdk, Settings and Manet overlay
+together with the Goodix module in vendor_dlkm and recovery. Test idle
+switching by turning high polling off, waiting several seconds without
+touching the panel, then turning it on again. Repeat after wake. Check
+the switch and node after releasing the screen.
+
+To verify effective reporting, compare successive SYN_REPORT
 timestamps during continuous finger motion at each setting, then repeat
 after screen-off and wake. A command acknowledgement alone cannot measure
 the delivered event rate.
