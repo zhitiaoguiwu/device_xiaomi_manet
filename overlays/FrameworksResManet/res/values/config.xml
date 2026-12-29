@@ -461,5 +461,4 @@
         <item>ntp://ntp.ntsc.ac.cn</item>
     </string-array>
 
-    <string name="config_touchPollingRateFailureEvent" translatable="false">MANET_REPORT_FAILED=1</string>
 </resources>
