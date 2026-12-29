@@ -48,6 +48,7 @@ TARGET_ODM_PROP += $(DEVICE_PATH)/configs/properties/odm.prop
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
 # VINTF
+DEVICE_MANIFEST_PINEAPPLE_FILES += vendor/qcom/opensource/vibrator/aidl/vendor.qti.hardware.vibrator.service.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += hardware/xiaomi/vintf/xiaomi_framework_compatibility_matrix.xml
 
 # Optional stock camera

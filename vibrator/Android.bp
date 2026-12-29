@@ -1,0 +1,43 @@
+cc_defaults {
+    name: "manet_vibrator_defaults",
+    vendor: true,
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    srcs: [
+        "aidl/VibratorOL/Vibrator.cpp",
+        "effect/effect.cpp",
+    ],
+    local_include_dirs: ["effect"],
+    shared_libs: [
+        "android.hardware.vibrator-V2-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "liblog",
+        "libutils",
+    ],
+}
+
+cc_binary {
+    name: "vendor.qti.hardware.vibrator.service.manet",
+    defaults: ["manet_vibrator_defaults"],
+    relative_install_path: "hw",
+    overrides: ["vendor.qti.hardware.vibrator.service"],
+    init_rc: ["aidl/vendor.qti.hardware.vibrator.service.manet.rc"],
+    srcs: ["aidl/service.cpp"],
+}
+
+cc_fuzz {
+    name: "vendor.qti.hardware.vibrator-service.aidl_fuzzer.manet",
+    defaults: ["manet_vibrator_defaults"],
+    srcs: ["aidl/fuzzer.cpp"],
+    shared_libs: ["libbinder"],
+    static_libs: ["libbinder_random_parcel"],
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-fexceptions",
+    ],
+}

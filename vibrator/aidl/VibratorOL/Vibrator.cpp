@@ -38,13 +38,11 @@
 #include <chrono>
 #include <cmath>
 #include <sys/ioctl.h>
-#include <sys/poll.h>
+#include <algorithm>
 #include <thread>
 
 #include "Vibrator.h"
-#ifdef USE_EFFECT_STREAM
 #include "effect.h"
-#endif
 
 namespace aidl {
 namespace android {
@@ -55,7 +53,6 @@ namespace vibrator {
 #define MEDIUM_MAGNITUDE        0x5fff
 #define LIGHT_MAGNITUDE         0x3fff
 #define INVALID_VALUE           -1
-#define CUSTOM_DATA_LEN         3
 #define NAME_BUF_SIZE           32
 #define PRIMITIVE_ID_MASK       0x8000
 #define MAX_PATTERN_ID          32767
@@ -79,8 +76,6 @@ namespace vibrator {
 #define test_bit(bit, array)    ((array)[(bit)/8] & (1<<((bit)%8)))
 
 static const char LED_DEVICE[] = "/sys/class/leds/vibrator";
-static const char HAPTICS_SYSFS[] = "/sys/class/qcom-haptics";
-
 static constexpr int32_t ComposeDelayMaxMs = 1000;
 static constexpr int32_t ComposeSizeMax = 256;
 static constexpr float kMinimumPrimitiveScale = 0.2f;
@@ -202,35 +197,15 @@ bool InputFFDevice::isPresent() {
     return (mVibraFd != INVALID_VALUE);
 }
 
-/** Play vibration
- *
- *  @param effectId:  ID of the predefined effect will be played. If effectId is valid
- *                    (non-negative value), the timeoutMs value will be ignored, and the
- *                    real playing length will be set in param@playLengtMs and returned
- *                    to VibratorService. If effectId is invalid, value in param@timeoutMs
- *                    will be used as the play length for playing a constant effect.
- *  @param timeoutMs: playing length, non-zero means playing, zero means stop playing.
- *  @param playLengthMs: the playing length in ms unit which will be returned to
- *                    VibratorService if the request is playing a predefined effect.
- *                    The custom_data in periodic is reused for returning the playLengthMs
- *                    from kernel space to userspace if the pattern is defined in kernel
- *                    driver. It's been defined with following format:
- *                       <effect-ID, play-time-in-seconds, play-time-in-milliseconds>.
- *                    The effect-ID is used for passing down the predefined effect to
- *                    kernel driver, and the rest two parameters are used for returning
- *                    back the real playing length from kernel driver.
- */
+// Stream durations come from the waveform. Timed requests fall back to FF_CONSTANT.
 int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs, int16_t magnitude,
-                        [[maybe_unused]] const effect_stream* timedStream) {
+                        const effect_stream* timedStream) {
     struct ff_effect effect;
     struct input_event play;
-    int16_t data[CUSTOM_DATA_LEN] = {0, 0, 0};
     int ret;
-#ifdef USE_EFFECT_STREAM
     const auto* stream = effectId == INVALID_VALUE ? timedStream : get_effect_stream(effectId);
     if (effectId != INVALID_VALUE && stream == nullptr)
         return -EINVAL;
-#endif
 
     std::lock_guard lock(mtx);
     /* For QMAA compliance, return OK even if vibrator device doesn't exist */
@@ -251,27 +226,18 @@ int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs, in
         }
 
         memset(&effect, 0, sizeof(effect));
-        if (effectId != INVALID_VALUE) {
-            data[0] = effectId;
-            effect.type = FF_PERIODIC;
-            effect.u.periodic.waveform = FF_CUSTOM;
-            effect.u.periodic.magnitude = magnitude;
-            effect.u.periodic.custom_data = data;
-            effect.u.periodic.custom_len = sizeof(int16_t) * CUSTOM_DATA_LEN;
-        } else {
-            effect.type = FF_CONSTANT;
-            effect.u.constant.level = mCurrMagnitude;
+        if (effectId == INVALID_VALUE)
             effect.replay.length = timeoutMs;
-        }
-#ifdef USE_EFFECT_STREAM
         if (stream != nullptr) {
             effect.type = FF_PERIODIC;
             effect.u.periodic.waveform = FF_CUSTOM;
             effect.u.periodic.magnitude = effectId == INVALID_VALUE ? mCurrMagnitude : magnitude;
             effect.u.periodic.custom_data = (int16_t *)stream;
             effect.u.periodic.custom_len = sizeof(*stream);
+        } else {
+            effect.type = FF_CONSTANT;
+            effect.u.constant.level = mCurrMagnitude;
         }
-#endif
 
         effect.id = mCurrAppId;
         effect.replay.delay = 0;
@@ -284,11 +250,7 @@ int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs, in
 
         mCurrAppId = effect.id;
         if (effectId != INVALID_VALUE && playLengthMs != NULL) {
-#ifdef USE_EFFECT_STREAM
             *playLengthMs = stream->durationMs();
-#else
-            *playLengthMs = data[1] * 1000 + data[2];
-#endif
         }
 
         play.value = 1;
@@ -319,14 +281,12 @@ errout:
 }
 
 int InputFFDevice::on(int32_t timeoutMs) {
-#ifdef USE_EFFECT_STREAM
     if (mSupportEffects) {
         const auto* stream = get_short_timed_effect_stream(timeoutMs);
         if (stream != nullptr && play(INVALID_VALUE, timeoutMs, nullptr, 0, stream) == 0) {
             return 0;
         }
     }
-#endif
     return play(INVALID_VALUE, timeoutMs, NULL);
 }
 
@@ -480,47 +440,14 @@ int LedVibratorDevice::off()
     return ret;
 }
 
-static bool is_VI_sense_supported() {
-    char visense_sysfs[50];
-    char visense[3];
-    int fd, ret;
-
-    ret = snprintf(visense_sysfs, sizeof(visense_sysfs), "%s%s", HAPTICS_SYSFS, "/visense_enabled");
-    if (ret < 0) {
-        ALOGE("Failed to generate visense_enabled path name, ret = %d\n", ret);
-        return false;
-    }
-
-    fd = TEMP_FAILURE_RETRY(open(visense_sysfs, O_RDONLY));
-    if (fd < 0) {
-        ALOGE("Open %s failed, fd = %d\n", visense_sysfs, fd);
-        return false;
-    }
-
-    ret = TEMP_FAILURE_RETRY(read(fd, visense, sizeof(visense)));
-    close(fd);
-    if (ret < 0) {
-        ALOGE("Failed to read %s, errno = %d\n", visense_sysfs, errno);
-        return false;
-    }
-
-    return atoi(visense);
-}
-
-VibratorOL::VibratorOL() : mSupportVISense(is_VI_sense_supported()) {}
-
 VibratorOL::~VibratorOL() {
     stopComposition();
 }
-
-[[maybe_unused]] static int getPrimitiveDurationFromSysfs(uint32_t primitive_id,
-                                                         int32_t* durationMs);
 
 bool VibratorOL::supportsComposition() {
     if (ledVib.mDetected || !ff.mSupportEffects)
         return false;
 
-#ifdef USE_EFFECT_STREAM
     constexpr CompositePrimitive required[] = {
         CompositePrimitive::CLICK, CompositePrimitive::QUICK_RISE,
         CompositePrimitive::SLOW_RISE, CompositePrimitive::QUICK_FALL,
@@ -529,11 +456,6 @@ bool VibratorOL::supportsComposition() {
     return std::all_of(std::begin(required), std::end(required), [](CompositePrimitive primitive) {
         return get_effect_stream(static_cast<int32_t>(primitive) | PRIMITIVE_ID_MASK) != nullptr;
     });
-#else
-    int32_t durationMs = 0;
-    return getPrimitiveDurationFromSysfs(static_cast<uint32_t>(CompositePrimitive::CLICK),
-                                         &durationMs) == 0 && durationMs > 0;
-#endif
 }
 
 ndk::ScopedAStatus VibratorOL::getCapabilities(int32_t* _aidl_return) {
@@ -613,21 +535,10 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
 
     ALOGD("Vibrator perform effect %d", effect);
 
-#ifdef USE_EFFECT_STREAM
     if (effect < Effect::CLICK || effect > Effect::TEXTURE_TICK ||
         !get_effect_stream(static_cast<uint32_t>(effect))) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
-#else
-    if (Offload.mEnabled == 1) {
-         if ((effect < Effect::CLICK) ||
-             ((effect > Effect::HEAVY_CLICK) && (effect < Effect::RINGTONE_12)) ||
-             (effect > Effect::RINGTONE_15))
-             return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
-    } else if (effect < Effect::CLICK || effect > Effect::HEAVY_CLICK) {
-        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
-    }
-#endif
 
     if (es != EffectStrength::LIGHT && es != EffectStrength::MEDIUM && es != EffectStrength::STRONG)
         return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
@@ -656,26 +567,12 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
     if (ledVib.mDetected || !ff.mSupportEffects)
         return ndk::ScopedAStatus::ok();
 
-#ifndef USE_EFFECT_STREAM
-    if (Offload.mEnabled == 1) {
-        *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
-                         Effect::POP, Effect::HEAVY_CLICK, Effect::RINGTONE_12,
-                         Effect::RINGTONE_13, Effect::RINGTONE_14, Effect::RINGTONE_15};
-        return ndk::ScopedAStatus::ok();
-    }
-    *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
-                     Effect::POP, Effect::HEAVY_CLICK};
-#else
     for (int32_t effectId = static_cast<int32_t>(Effect::CLICK);
          effectId <= static_cast<int32_t>(Effect::TEXTURE_TICK);
          effectId++) {
-        const struct effect_stream *stream;
-
-        stream = get_effect_stream(effectId);
-        if (stream)
+        if (get_effect_stream(effectId) != nullptr)
             _aidl_return->push_back(static_cast<Effect>(effectId));
     }
-#endif
 
     return ndk::ScopedAStatus::ok();
 }
@@ -741,89 +638,14 @@ ndk::ScopedAStatus VibratorOL::getSupportedPrimitives(std::vector<CompositePrimi
     if (!supportsComposition())
         return ndk::ScopedAStatus::ok();
 
-#ifndef USE_EFFECT_STREAM
-    *supported =  {
-        CompositePrimitive::NOOP,   CompositePrimitive::CLICK,
-        CompositePrimitive::THUD,   CompositePrimitive::SPIN,
-        CompositePrimitive::QUICK_RISE, CompositePrimitive::SLOW_RISE,
-        CompositePrimitive::QUICK_FALL, CompositePrimitive::LIGHT_TICK,
-        CompositePrimitive::LOW_TICK,
-    };
-#else
     supported->push_back(CompositePrimitive::NOOP);
     for (int32_t primitiveId = static_cast<int32_t>(CompositePrimitive::CLICK);
          primitiveId <= static_cast<int32_t>(CompositePrimitive::LOW_TICK);
          primitiveId++) {
-        const struct effect_stream *stream;
-        int32_t effectId  = primitiveId | PRIMITIVE_ID_MASK;
-
-        stream = get_effect_stream(effectId);
-        if (stream)
+        if (get_effect_stream(primitiveId | PRIMITIVE_ID_MASK) != nullptr)
             supported->push_back(static_cast<CompositePrimitive>(primitiveId));
     }
-#endif
     return ndk::ScopedAStatus::ok();
-}
-
-static int getPrimitiveDurationFromSysfs(uint32_t primitive_id, int32_t* durationMs) {
-    int count = 0;
-    int fd = 0;
-    int ret = 0;
-    /* the Max primitive id is 32767, so define the size of primitive_buf to 6 */
-    char primitive_buf[6];
-    /* the max primitive_duration is the max value of int32, so define the size to 10 */
-    char primitive_duration[10];
-    char primitive_duration_sysfs[50];
-
-    ret = snprintf(primitive_duration_sysfs, sizeof(primitive_duration_sysfs), "%s%s", HAPTICS_SYSFS, "/primitive_duration");
-    if (ret < 0) {
-        ALOGE("Failed to get primitive duration node, ret = %d\n", ret);
-        return ret;
-    }
-
-    count = snprintf(primitive_buf, sizeof(primitive_buf), "%d%c", primitive_id, '\n');
-    if (count < 0) {
-        ALOGE("Failed to get primitive id, count = %d\n", count);
-        ret = count;
-        return ret;
-    }
-
-    fd = TEMP_FAILURE_RETRY(open(primitive_duration_sysfs, O_RDWR));
-    if (fd < 0) {
-        ALOGE("open %s failed, errno = %d", primitive_duration_sysfs, errno);
-        ret = fd;
-        return ret;
-    }
-
-    ret = TEMP_FAILURE_RETRY(write(fd, primitive_buf, count));
-    if (ret < 0) {
-        ALOGE("write primitive %d failed, errno = %d", primitive_id, errno);
-        goto close_fd;
-    }
-
-    ret = TEMP_FAILURE_RETRY(lseek(fd, 0, SEEK_SET));
-    if (ret < 0) {
-        ALOGE("lseek fd to file head failed, errno = %d", errno);
-        goto close_fd;
-    }
-
-    ret = TEMP_FAILURE_RETRY(read(fd, primitive_duration, sizeof(primitive_duration)));
-    if (ret < 0) {
-        ALOGE("read primitive %d failed, errno = %d", primitive_id, errno);
-        goto close_fd;
-    }
-
-    *durationMs = atoi(primitive_duration);
-    *durationMs /= 1000;
-
-close_fd:
-    ret = TEMP_FAILURE_RETRY(close(fd));
-    if (ret < 0) {
-        ALOGE("close primitive duration device failed, errno = %d", errno);
-        return ret;
-    }
-
-    return ret;
 }
 
 ndk::ScopedAStatus VibratorOL::getPrimitiveDuration(CompositePrimitive primitive,
@@ -837,15 +659,10 @@ ndk::ScopedAStatus VibratorOL::getPrimitiveDuration(CompositePrimitive primitive
         return ndk::ScopedAStatus::ok();
     }
 
-#ifdef USE_EFFECT_STREAM
     const auto* stream = get_effect_stream(static_cast<uint32_t>(primitive) | PRIMITIVE_ID_MASK);
     if (stream == nullptr)
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     *durationMs = stream->durationMs();
-#else
-    if (getPrimitiveDurationFromSysfs(static_cast<uint32_t>(primitive), durationMs) < 0)
-        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
-#endif
 
     ALOGD("primitive-%d duration is %dms", primitive, *durationMs);
 

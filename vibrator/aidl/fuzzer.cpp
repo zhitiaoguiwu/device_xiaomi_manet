@@ -6,14 +6,14 @@
 #include <fuzzbinder/libbinder_ndk_driver.h>
 #include <fuzzer/FuzzedDataProvider.h>
 
-#include "Vibrator.h"
+#include "VibratorOL/Vibrator.h"
 
-using aidl::android::hardware::vibrator::Vibrator;
+using aidl::android::hardware::vibrator::VibratorOL;
 
-std::shared_ptr<Vibrator> service;
+std::shared_ptr<VibratorOL> service;
 
 extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv) {
-    service = ndk::SharedRefBase::make<Vibrator>();
+    service = ndk::SharedRefBase::make<VibratorOL>();
     return 0;
 }
 

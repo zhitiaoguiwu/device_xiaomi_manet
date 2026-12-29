@@ -45,30 +45,6 @@ namespace android {
 namespace hardware {
 namespace vibrator {
 
-class OffloadGlinkConnection {
-public:
-    int GlinkOpen(std::string& dev);
-    int GlinkClose();
-    int GlinkPoll();
-    int GlinkRead(uint8_t *data, size_t size);
-    int GlinkWrite(uint8_t *buf, size_t buflen);
-private:
-    std::string dev_name;
-    int fd;
-};
-
-class PatternOffload {
-public:
-    PatternOffload();
-    void SSREventListener(void);
-    void SendPatterns();
-    int mEnabled;
-private:
-    OffloadGlinkConnection GlinkCh;
-    int initChannel();
-    int sendData(uint8_t *data, int len);
-};
-
 class InputFFDevice {
 public:
     InputFFDevice();
@@ -105,13 +81,7 @@ private:
 
 class VibratorOL : public BnVibrator {
 public:
-    bool mSupportVISense;
-    class InputFFDevice ff;
-    class LedVibratorDevice ledVib;
-    VibratorOL();
-    ~VibratorOL();
-
-    class PatternOffload Offload;
+    ~VibratorOL() override;
 
     ndk::ScopedAStatus getCapabilities(int32_t* _aidl_return) override;
     ndk::ScopedAStatus off() override;
@@ -144,6 +114,9 @@ public:
     ndk::ScopedAStatus composePwle(const std::vector<PrimitivePwle> &composite,
                                const std::shared_ptr<IVibratorCallback> &callback) override;
 private:
+    InputFFDevice ff;
+    LedVibratorDevice ledVib;
+
     bool supportsComposition();
     void stopComposition();
     void playComposition(const std::vector<CompositeEffect>& composite,

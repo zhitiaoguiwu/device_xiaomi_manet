@@ -49,12 +49,12 @@ For a test build, check the following after boot.
 
 ## Haptics
 
-The Manet service adapts the QTI open-loop HAL and Xiaomi effect library
-from the Houji device tree at `8b281b3`. It loads Manet's six stock RTP
-files and synthesizes missing primitives for the 170 Hz LRA. The PM8550B
-driver retains Manet's voltage and calibration limits. Check the advertised
-effects in `adb shell dumpsys vibrator_manager` and exercise text selection,
-scroll ticks, a double click and notification vibration.
+Manet registers the QTI open-loop HAL directly and builds the Xiaomi effect
+code into the service. Both are adapted from Houji at `8b281b3`. The service
+loads Manet's six stock RTP files and synthesizes missing primitives for the
+170 Hz LRA. The PM8550B driver retains Manet's voltage and calibration limits.
+Check the advertised effects in `adb shell dumpsys vibrator_manager` and test
+text selection, scroll ticks, double clicks and notification vibration.
 
 ## Goodix touch reporting
 

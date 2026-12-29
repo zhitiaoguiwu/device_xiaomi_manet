@@ -37,17 +37,17 @@
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 
-#include "Vibrator.h"
+#include "VibratorOL/Vibrator.h"
 
-using aidl::android::hardware::vibrator::Vibrator;
+using aidl::android::hardware::vibrator::VibratorOL;
 
 int main() {
     ABinderProcess_setThreadPoolMaxThreadCount(0);
     ABinderProcess_startThreadPool();
 
-    std::shared_ptr<Vibrator> vib = ndk::SharedRefBase::make<Vibrator>();
+    auto vib = ndk::SharedRefBase::make<VibratorOL>();
 
-    const std::string instance = std::string() + Vibrator::descriptor + "/default";
+    const std::string instance = std::string(VibratorOL::descriptor) + "/default";
     binder_status_t status = AServiceManager_addService(vib->asBinder().get(), instance.c_str());
     CHECK(status == STATUS_OK);
 
