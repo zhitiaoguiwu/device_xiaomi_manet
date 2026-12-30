@@ -36,6 +36,10 @@ PRODUCT_VENDOR_PROPERTIES += \
 # GMS
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 
+# Ask SetupWizard to launch the dedicated fingerprint setup intent.
+PRODUCT_PRODUCT_PROPERTIES += \
+    setupwizard.feature.use_biometric_lock=false
+
 # Prefer V2 for implicit setup requests. Settings also launches V1 explicitly.
 PRODUCT_RELEASE_CONFIG_MAPS += device/xiaomi/manet/configs/release/release_config_map.textproto
 PRODUCT_COPY_FILES += \
