@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<preferred-activities>
+    <item name="com.android.settings/.biometrics.fingerprint2.ui.enrollment.activity.FingerprintEnrollmentV2Activity">
+        <filter>
+            <action name="android.settings.FINGERPRINT_SETUP" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+</preferred-activities>

@@ -14,6 +14,9 @@ PRODUCT_COPY_FILES += \
 # Inherit from sm8650-common
 $(call inherit-product, device/xiaomi/sm8650-common/common.mk)
 
+# Skip the TV remote app and its LineageOS ATV dependencies.
+PRODUCT_SOURCE_ROOT_DIRS += -hardware/xiaomi/packages/RemoteButtons
+
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/xiaomi/manet/manet-vendor.mk)
 

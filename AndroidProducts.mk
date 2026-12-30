@@ -5,5 +5,5 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_manet.mk
+    $(LOCAL_DIR)/uwu_manet.mk
 

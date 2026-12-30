@@ -1,0 +1,11 @@
+aconfig_value_set {
+    name: "aconfig_value_set-manet-fingerprint",
+    values: ["aconfig-values-manet-fingerprint"],
+    visibility: ["//visibility:public"],
+}
+
+aconfig_values {
+    name: "aconfig-values-manet-fingerprint",
+    package: "com.android.settings.flags",
+    srcs: ["fingerprint_flag_values.textproto"],
+}
